@@ -24,8 +24,12 @@
 
   // Fixed full-screen canvases are disproportionately expensive on phones.
   // Keep the ambient flock on larger screens only.
+  // Also skip it for reduced-motion users and on weak hardware (<= 4 cores or
+  // <= 4 GB RAM), where a full-viewport canvas competes with scrolling.
   const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760;
-  if (isMobile) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  if (isMobile || reduced || weak) {
     canvas.remove();
     return;
   }
@@ -288,15 +292,15 @@
       const boid = boids[i];
       const alpha = 0.3 + (i % 4) * 0.026;
 
-      ctx.save();
-      ctx.translate(boid.x, boid.y);
-      ctx.rotate(boid.angle);
-      ctx.scale(boid.size, boid.size);
+      const k = boid.size * dpr;
+      const c = Math.cos(boid.angle) * k;
+      const s = Math.sin(boid.angle) * k;
+      ctx.setTransform(c, s, -s, c, boid.x * dpr, boid.y * dpr);
       ctx.globalAlpha = alpha;
       ctx.fill(FISH);
-      ctx.restore();
     }
 
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
   }
 

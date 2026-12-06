@@ -147,67 +147,53 @@
   });
 
   /* ------------------------------------------------------------
-     Background video warm-up
+     Video warm-up
+     ------------------------------------------------------------
+     Videos ship with preload="none". Only when one comes within
+     about a screen of the viewport does it start buffering, so a
+     visitor who never scrolls that far never pays for it.
      ------------------------------------------------------------ */
 
-  function preloadAmbientVideos() {
-    const connection = navigator.connection;
-    if (connection && (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || ''))) return;
-
-    const sources = [];
-    const seen = new Set();
-    ambientVideos.forEach((video) => {
-      if (video.preload === 'auto') return;
-      const source = $('source', video);
-      const src = video.dataset.mobileSrc || (source && source.getAttribute('src'));
-      if (src && !seen.has(src)) {
-        seen.add(src);
-        sources.push(src);
-      }
-    });
-
-    let cursor = 0;
-    let active = 0;
-    const parallel = isCompact ? 1 : 2;
-    const next = () => {
-      while (active < parallel && cursor < sources.length) {
-        const src = sources[cursor];
-        cursor += 1;
-        active += 1;
-
-        const video = document.createElement('video');
-        video.preload = 'auto';
-        video.muted = true;
-        video.playsInline = true;
-        video.setAttribute('aria-hidden', 'true');
-        video.tabIndex = -1;
-        video.src = src;
-        video.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;';
-
-        let finished = false;
-        let timer = 0;
-        const done = () => {
-          if (finished) return;
-          finished = true;
-          window.clearTimeout(timer);
-          video.remove();
-          active -= 1;
-          next();
-        };
-
-        timer = window.setTimeout(done, 30000);
-        video.addEventListener('canplaythrough', done, { once: true });
-        video.addEventListener('error', done, { once: true });
-        document.body.appendChild(video);
-        video.load();
-      }
-    };
-
-    next();
+  function warmVideo(video) {
+    const mobileSrc = video.dataset.mobileSrc;
+    if (mobileSrc && video.getAttribute('src') !== mobileSrc) {
+      video.src = mobileSrc;
+      video.load();
+    }
+    video.preload = 'auto';
   }
 
-  if (document.readyState === 'complete') preloadAmbientVideos();
-  else window.addEventListener('load', preloadAmbientVideos, { once: true });
+  const connection = navigator.connection;
+  const saveData = !!(connection && (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || '')));
+
+  if ('IntersectionObserver' in window && !saveData) {
+    const warmObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          warmVideo(entry.target);
+          warmObserver.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '100% 0px' }
+    );
+    ambientVideos.forEach((video) => warmObserver.observe(video));
+  }
+
+  /* ------------------------------------------------------------
+     Live demos: load the external iframes only on request
+     ------------------------------------------------------------ */
+
+  $$('[data-live-run]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const frame = button.parentElement && $('iframe[data-src]', button.parentElement);
+      if (!frame) return;
+      frame.src = frame.dataset.src;
+      frame.hidden = false;
+      button.remove();
+      frame.focus();
+    });
+  });
 
   /* ------------------------------------------------------------
      Shader embed
@@ -238,12 +224,27 @@
       syncShader();
     });
 
+    // Start fetching the shader page (and three.js from the CDN) about
+    // 1.5 screens ahead, so it is running by the time it scrolls in.
+    // Native loading="lazy" waits too long in some browsers.
+    const loadShader = () => {
+      if (!shaderFrame.getAttribute('src')) shaderFrame.src = shaderFrame.dataset.src;
+    };
+
     if ('IntersectionObserver' in window) {
+      const nearObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loadShader();
+        nearObserver.disconnect();
+      }, { rootMargin: '150% 0px' });
+      nearObserver.observe(shaderFrame);
+
       new IntersectionObserver((entries) => {
         shaderOnScreen = entries.some((entry) => entry.isIntersecting);
         syncShader();
       }, { threshold: 0.01 }).observe(shaderFrame);
     } else {
+      loadShader();
       shaderOnScreen = true;
       syncShader();
     }
@@ -293,24 +294,43 @@
     })
     .filter(Boolean);
 
+  const progressBar = $('[data-scroll-progress]');
   let scrollQueued = false;
+  let sectionTops = [];
+  let maxScroll = 1;
+  let currentNav = null;
+  let scrolledState = null;
+
+  // Layout is read only here (on load, resize and once images settle),
+  // never inside the scroll frame, so scrolling never forces a reflow.
+  function measure() {
+    const y = window.scrollY || window.pageYOffset;
+    sectionTops = navSections.map((section) => section.getBoundingClientRect().top + y);
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    onScroll();
+  }
 
   function updateScrollUI() {
     scrollQueued = false;
     const y = window.scrollY || window.pageYOffset;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    const progress = Math.min(1, Math.max(0, y / maxScroll));
 
-    root.style.setProperty('--scroll', progress.toFixed(4));
-    if (header) header.classList.toggle('is-scrolled', y > 16);
+    if (progressBar) progressBar.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
+
+    const scrolled = y > 16;
+    if (header && scrolled !== scrolledState) {
+      scrolledState = scrolled;
+      header.classList.toggle('is-scrolled', scrolled);
+    }
 
     const mark = y + window.innerHeight * 0.38;
     let current = '';
+    for (let i = 0; i < sectionTops.length; i += 1) {
+      if (sectionTops[i] <= mark) current = '#' + navSections[i].id;
+    }
 
-    navSections.forEach((section) => {
-      if (section.offsetTop <= mark) current = '#' + section.id;
-    });
-
+    if (current === currentNav) return;
+    currentNav = current;
     navLinks.forEach((link) => {
       const active = link.getAttribute('href') === current;
       link.classList.toggle('is-active', active);
@@ -326,9 +346,17 @@
     }
   }
 
+  let measureTimer = 0;
+  const scheduleMeasure = () => {
+    window.clearTimeout(measureTimer);
+    measureTimer = window.setTimeout(measure, 150);
+  };
+
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  updateScrollUI();
+  window.addEventListener('resize', scheduleMeasure, { passive: true });
+  window.addEventListener('load', measure, { once: true });
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleMeasure).observe(document.body);
+  measure();
 
   /* ------------------------------------------------------------
      Scroll reveal

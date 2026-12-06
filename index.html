@@ -68,7 +68,6 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <canvas id="boids" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
 
   <header class="site-header" data-header>
     <div class="wrap site-header__inner">
@@ -145,7 +144,6 @@
         <figure class="hero__figure">
           <div class="hero__portrait">
             <img src="assets/media/me-wings.webp" width="1121" height="842" alt="Samanth smiling in front of a painted mural of blue and orange wings." fetchpriority="high" decoding="async">
-            <span class="hero__portrait-glow" aria-hidden="true"></span>
           </div>
           <div class="hero__inset">
             <img src="assets/media/me-iitb.webp" width="820" height="815" alt="Samanth in front of the IIT Bombay main gate." loading="eager" fetchpriority="low" decoding="async">
@@ -158,7 +156,7 @@
       </div>
 
       <div class="wrap hero__foot">
-        <a class="scroll-cue" href="#introduction">
+        <a class="scroll-cue" href="#approach">
           <span>Scroll to explore</span>
           <span class="scroll-cue__line" aria-hidden="true"></span>
         </a>
@@ -189,14 +187,14 @@
 
           <div class="approach__body">
             <p class="lead reveal">
-              A large number of my work and projects start off as exploratory in nature. 
+              A lot of my work starts off as exploration. 
               I usually don't have a noble reason to pick a topic. I almost always do it because it sounds cool.
               Want to simulate the mean stochastic drift of proteins? Sure. 
-              Want to see if you can reproduce this cool youtube video on Barnes-Hut simulation? Worth a shot. 
+              Want to see if you can reproduce this cool YouTube video on Barnes-Hut simulation? Worth a shot. 
               Fluid simulator on the browser??? Gotta try it!
             </p>
             <p class="reveal">
-              Lot of exploration. I like to think of math and siimulations as a big hammer that makes me look at everything else as a nail. 
+              A lot of exploration. I like to think of maths and simulations as a big hammer that makes me look at everything else as a nail. 
               Still trying to figure things out, but I definitely don't mind having a bigger hammer. 
             
             </p>
@@ -244,7 +242,7 @@
           <div class="project__media">
             <div class="media-pair">
               <figure class="media media--paper">
-                <video data-ambient muted loop playsinline preload="auto" poster="assets/media/rectangular-poster.webp" aria-label="Animation of a rectangular auxetic unit cell deforming under load.">
+                <video data-ambient muted loop playsinline preload="none" poster="assets/media/rectangular-poster.webp" aria-label="Animation of a rectangular auxetic unit cell deforming under load.">
                   <source src="assets/media/rectangular-cell.mp4" type="video/mp4">
                 </video>
                 <figcaption class="media__tag">Rectangular cell</figcaption>
@@ -254,7 +252,7 @@
               </figure>
 
               <figure class="media media--paper">
-                <video data-ambient muted loop playsinline preload="auto" poster="assets/media/triangular-poster.webp" aria-label="Animation of a triangular auxetic unit cell deforming under load.">
+                <video data-ambient muted loop playsinline preload="none" poster="assets/media/triangular-poster.webp" aria-label="Animation of a triangular auxetic unit cell deforming under load.">
                   <source src="assets/media/triangular-cell.mp4" type="video/mp4">
                 </video>
                 <figcaption class="media__tag">Triangular cell</figcaption>
@@ -671,7 +669,7 @@
                   <span class="live-frame__dots"><i></i><i></i><i></i></span>
                   <span class="live-frame__url">shaders/gpu</span>
                 </div>
-                <iframe src="assets/shaders/gpu/index.html" data-shader-frame title="Custom GPU shader — an interactive displaced sphere" loading="eager" allow="fullscreen"></iframe>
+                <iframe data-src="assets/shaders/gpu/index.html" data-shader-frame title="Custom GPU shader — an interactive displaced sphere" allow="fullscreen"></iframe>
               </div>
               <p class="live-card__note">Move around using the mouse. A custom vertex shader displaces the sphere; the fragment shader colours it from that displacement.</p>
             </article>
@@ -689,7 +687,8 @@
                   <span class="live-frame__dots"><i></i><i></i><i></i></span>
                   <span class="live-frame__url">Master_Project/DoublePendulum</span>
                 </div>
-                <iframe src="https://sam-martis.github.io/Master_Project/DoublePendulum/" title="Double pendulum — a live canvas simulation" loading="lazy" allow="fullscreen"></iframe>
+                <iframe data-src="https://sam-martis.github.io/Master_Project/DoublePendulum/" title="Double pendulum — a live canvas simulation" allow="fullscreen" hidden></iframe>
+                <button class="live-frame__run" type="button" data-live-run><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>Run simulation</button>
               </div>
               <p class="live-card__note">A double pendulum released from rest, its two-angle trajectory accumulating into a tangle.</p>
             </article>
@@ -707,7 +706,8 @@
                   <span class="live-frame__dots"><i></i><i></i><i></i></span>
                   <span class="live-frame__url">Master_Project/ChaosTheoryAttractors</span>
                 </div>
-                <iframe src="https://sam-martis.github.io/Master_Project/ChaosTheoryAttractors/" title="Chaos theory attractor — a live canvas plot" loading="lazy" allow="fullscreen"></iframe>
+                <iframe data-src="https://sam-martis.github.io/Master_Project/ChaosTheoryAttractors/" title="Chaos theory attractor — a live canvas plot" allow="fullscreen" hidden></iframe>
+                <button class="live-frame__run" type="button" data-live-run><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>Run simulation</button>
               </div>
               <p class="live-card__note">A chaos plotter tracing an attractor in phase space, one point at a time.</p>
             </article>
@@ -725,7 +725,8 @@
                   <span class="live-frame__dots"><i></i><i></i><i></i></span>
                   <span class="live-frame__url">Master_Project/Fractals</span>
                 </div>
-                <iframe src="https://sam-martis.github.io/Master_Project/Fractals/" title="Fractal generator — a live generative canvas" loading="lazy" allow="fullscreen"></iframe>
+                <iframe data-src="https://sam-martis.github.io/Master_Project/Fractals/" title="Fractal generator — a live generative canvas" allow="fullscreen" hidden></iframe>
+                <button class="live-frame__run" type="button" data-live-run><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>Run simulation</button>
               </div>
               <p class="live-card__note">Randomised fractal growth. The autoplay and rotation controls sit in the top-left corner.</p>
             </article>
@@ -825,7 +826,7 @@
 
           <div class="research-item__media">
             <figure class="media media--paper media--square research-video">
-              <video data-ambient muted loop playsinline preload="auto" poster="assets/media/cell-evolution-poster.webp" aria-label="Animation of a unit cell evolving through a sequence of candidate geometries.">
+              <video data-ambient muted loop playsinline preload="none" poster="assets/media/cell-evolution-poster.webp" aria-label="Animation of a unit cell evolving through a sequence of candidate geometries.">
                 <source src="assets/media/cell-evolution.mp4" type="video/mp4">
               </video>
               <figcaption class="media__tag">Topology exploration</figcaption>
